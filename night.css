@@ -1,0 +1,64 @@
+/*
+ * Night Reader. Every rule is scoped to html[data-nightread], so this file does
+ * nothing until content.js flips that switch.
+ *
+ * The page is inverted, hues are turned back around, and the range is squeezed so
+ * white lands on a warm charcoal (#1d1d1c) and black on a soft off-white (#e9e6e2).
+ * FIX="flip" (set by content.js) undoes that for one element and its contents.
+ */
+@media screen {
+  html[data-nightread] {
+    --nightread-dark: invert(1) hue-rotate(180deg) contrast(0.78) sepia(0.08);
+    --nightread-undo: invert(1) hue-rotate(180deg) contrast(1.282);
+    filter: var(--nightread-dark) !important;
+  }
+
+  /* Pages with no background show the browser's default canvas, which the filter
+     can't reach; a white layer behind everything goes through it to charcoal. */
+  html[data-nightread]::before {
+    content: "" !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: -2147483648 !important;
+    background: #fff !important;
+    pointer-events: none !important;
+  }
+
+  /* Modal dialogs and popovers are drawn in the browser's top layer, outside the
+     page's filter, so they need their own. */
+  html[data-nightread] :is(:modal, :popover-open) {
+    filter: var(--nightread-dark) !important;
+  }
+
+  /* Photos, video, embeds and flipped blocks get the exact inverse so they look
+     as designed; only the very brightest whites end up slightly softened. */
+  html[data-nightread] :is(img:not([src*=".svg" i], [src^="data:image/svg" i]), video, iframe, embed:not([type="application/pdf"]), object),
+  html[data-nightread] [data-nightread-fix="flip"] {
+    filter: var(--nightread-undo) !important;
+  }
+
+  /* Inside a flipped block, media is already the right way round... */
+  html[data-nightread] [data-nightread-fix="flip"] :is(img, video, iframe, embed, object),
+  /* ...and so is full-screen video, which is also drawn outside the page's filter. */
+  html[data-nightread] :fullscreen,
+  html[data-nightread] :fullscreen * {
+    filter: none !important;
+  }
+
+  /* ...unless it sits in a light card that was flipped once more. */
+  html[data-nightread] [data-nightread-fix="flip"] [data-nightread-fix="flip"] :is(img:not([src*=".svg" i], [src^="data:image/svg" i]), video, iframe, embed:not([type="application/pdf"]), object) {
+    filter: var(--nightread-undo) !important;
+  }
+
+  /* Black logos and icons on a clear background (FIX="ink") stay inverted with the
+     page, so they show up light instead of vanishing into the charcoal. */
+  html[data-nightread] img[data-nightread-fix="ink"] {
+    filter: none !important;
+  }
+
+  /* A dark see-through backdrop behind a popup would invert into a white haze;
+     a white one inverts back to a dark dimming layer. */
+  html[data-nightread] [data-nightread-fix="scrim"] {
+    background-color: rgb(255 255 255 / 0.6) !important;
+  }
+}
