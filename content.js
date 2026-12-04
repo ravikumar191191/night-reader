@@ -97,7 +97,9 @@
         const el = n.parentElement;
         if (len < 3 || !el || el instanceof SVGElement || SKIP_TAGS.test(el.tagName)) continue;
         const box = el.getBoundingClientRect();
-        if (!box.width || box.bottom < 0 || box.top > innerHeight * 1.5) continue;
+        // On screen or just below it. Carousels park their other slides (and copies of
+        // them) off to the sides, and those can hold more text than the page itself.
+        if (!box.width || box.bottom < 0 || box.top > innerHeight * 1.5 || box.right <= 0 || box.left >= innerWidth) continue;
         if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
         const lum = luminance(toRGBA(getComputedStyle(el).color));
         if (lum > 0.4) light += len;
@@ -231,6 +233,20 @@
   let walker = null;
   let pumping = false;
 
+  // Look again at everything drawn inside el once it flips or un-flips: its own contents,
+  // and content slotted into it from outside a web component (a caption inside the
+  // component's caption box), which isn't part of its own contents.
+  function recheckInside(el) {
+    checked.delete(el);
+    queue.set(el, true);
+    for (const slot of el.tagName === 'SLOT' ? [el] : el.querySelectorAll('slot')) {
+      for (const s of slot.assignedElements({ flatten: true })) {
+        checked.delete(s);
+        queue.set(s, true);
+      }
+    }
+  }
+
   // Shadow DOM can't see the page's stylesheets, so each shadow root adopts this.
   const shadowSheet = new CSSStyleSheet();
   shadowSheet.replaceSync(`@media screen {
@@ -254,10 +270,7 @@
         // change) can reveal a fixed menu anywhere in it, so look through all of it.
         // Inline style changes don't count: carousels and animations fire them constantly.
         const block = r.attributeName !== 'style' && r.target.closest?.(`[${FIX}="flip"]`);
-        if (block) {
-          checked.delete(block);
-          queue.set(block, true);
-        }
+        if (block) recheckInside(block);
       }
     }
     if (parkedFixed.size) checkParkedSoon();
@@ -385,8 +398,7 @@
         if (fixOf(a) !== 'flip' || keep(a)) continue;
         noFlip.add(a);
         pending.set(a, null);
-        checked.delete(a);
-        queue.set(a, true); // what's inside now sits in the inverted page again
+        recheckInside(a); // what's inside now sits in the inverted page again
       }
     };
     // A canvas (maps, charts, Google Docs) inverts nicely with the page, so a dark
@@ -398,13 +410,18 @@
     }
     if ((el.tagName === 'IMG' || el.tagName === 'VIDEO') && insideInverted()) {
       const url = el.currentSrc || el.src;
-      flipOverlays(el, pending, fixOf, el.tagName === 'VIDEO' ? 'video' : url);
+      // Only pictures shown as designed carry what's laid over them. SVG images (and
+      // thumbnails made from them) invert along with the page, as night.css says, and
+      // so does a label on one, like a place name on a map.
+      const src = el.getAttribute('src') || '';
+      const invertsWithPage = el.tagName === 'IMG' && (/\.svg/i.test(src) || /^data:image\/svg/i.test(src));
+      if (!invertsWithPage) flipOverlays(el, pending, fixOf, el.tagName === 'VIDEO' ? 'video' : url);
       if (el.tagName === 'IMG') {
         // Logo- and icon-sized images only: photos are never dark ink on a clear background.
         const r = el.getBoundingClientRect();
         const small = r.width >= 8 && r.height >= 8 && r.width <= 600 && r.height <= 300;
         const fix = small && isInk(url, el) ? 'ink' : null;
-        if (fix !== el.getAttribute(FIX)) pending.set(el, fix);
+        if (fix !== fixOf(el)) pending.set(el, fix);
       }
     }
     if (SKIP_TAGS.test(el.tagName)) return;
@@ -423,7 +440,7 @@
     // it already is, and flipping it again would turn it back.
     if (overlays.has(el) && !noFlip.has(el)) {
       const fix = insideInverted() ? 'flip' : null;
-      if (el.getAttribute(FIX) !== fix) pending.set(el, fix);
+      if (fixOf(el) !== fix) pending.set(el, fix); // (it may have just been queued in this pass)
       return;
     }
 
@@ -438,7 +455,7 @@
       // carrying light cards, like Airbnb in dark mode): that background stays dark
       // here, so the text keeps its own colour too instead of turning dark-on-dark.
       const keep = inverted && hasOwnText(el) && luminance(toRGBA(style.color)) > 0.4 && onDarkPage(el, fixOf);
-      if ((keep ? 'flip' : null) !== el.getAttribute(FIX)) pending.set(el, keep ? 'flip' : null);
+      if ((keep ? 'flip' : null) !== fixOf(el)) pending.set(el, keep ? 'flip' : null);
       return;
     }
 
@@ -483,7 +500,7 @@
     if (fix === 'flip' && noFlip.has(el)) fix = null;
     // Whatever is laid over a block kept dark (a transparent menu on a dark banner) goes with it.
     if (fix === 'flip' && inverted && !photo) flipOverlays(el, pending, fixOf, 'solid');
-    if (fix !== el.getAttribute(FIX)) pending.set(el, fix);
+    if (fix !== fixOf(el)) pending.set(el, fix);
   }
 
   const coversBox = (style) => /^(auto|auto auto|cover|100% 100%)$/.test(style.backgroundSize);
@@ -529,8 +546,7 @@
     const keep = (el) => {
       overlays.add(el);
       if (fixOf(el) !== 'flip') pending.set(el, 'flip');
-      checked.delete(el);
-      queue.set(el, true); // what's inside is now shown as designed
+      recheckInside(el); // what's inside is now shown as designed
     };
     const found = [];
     for (let prev = media, a = composedParent(media); a && a !== root && a !== document.body; prev = a, a = composedParent(a)) {
@@ -540,9 +556,17 @@
         keep(a);
         return 'frame';
       }
-      for (const child of a.children) {
+      const children = [...a.children];
+      for (let i = 0; i < children.length; i++) {
+        const child = children[i];
         if (child === prev || overlays.has(child) || noFlip.has(child)) continue;
         const c = child.getBoundingClientRect();
+        // A wrapper with no size of its own can still place text over the picture (like a
+        // headline positioned from inside a zero-height box on an Amazon card): look inside.
+        if ((!c.width || !c.height) && children.length < 60 && child.checkVisibility()) {
+          children.push(...child.children);
+          continue;
+        }
         const overlap = Math.max(0, Math.min(c.right, m.right) - Math.max(c.left, m.left)) *
           Math.max(0, Math.min(c.bottom, m.bottom) - Math.max(c.top, m.top));
         if (!c.width || !c.height || overlap < c.width * c.height * 0.5) continue;
@@ -554,12 +578,14 @@
       }
     }
     if (!found.length || (behind !== 'solid' && behind !== 'video' && !isOpaque(behind, media))) return null;
-    // A caption drawn inside a dark box that is kept too already shows as designed.
-    const inside = (el, block) => {
-      for (let a = composedParent(el); a && a !== root; a = composedParent(a)) if (a === block) return true;
+    // A caption drawn inside a dark box that is kept too (now or earlier) already shows as designed.
+    const inKeptBox = (el) => {
+      for (let a = composedParent(el); a && a !== root; a = composedParent(a)) {
+        if (found.includes(a) || (overlays.has(a) && fixOf(a) === 'flip')) return true;
+      }
       return false;
     };
-    for (const child of found) if (!found.some((other) => other !== child && inside(child, other))) keep(child);
+    for (const child of found) if (!inKeptBox(child)) keep(child);
     return null;
   }
 
