@@ -34,7 +34,7 @@ Upload `dist/night-reader-webstore.zip` (manifest.json sits at the zip's root, a
 > Private by design
 > No accounts, no tracking, no analytics, no data collected. Settings stay on your device. Open source: https://github.com/ravikumar191191/night-reader
 >
-> Also available for Safari on iPhone, iPad and Mac. Instructions are on the GitHub page.
+> Also available for Firefox, and for Safari on iPhone, iPad and Mac. Instructions are on the GitHub page.
 
 - **Category:** Accessibility. If the dashboard doesn't list it, choose the closest match (e.g. Tools).
 - **Language:** English

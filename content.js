@@ -203,8 +203,10 @@
     return HUE_180.map(([x, y, z]) => 255 * (0.5 + 0.78 * (Math.min(1, Math.max(0, x * v[0] + y * v[1] + z * v[2])) - 0.5)));
   };
 
-  // chrome.dom also reaches closed shadow roots, but only accepts HTML elements.
-  const shadowOf = (el) => (el instanceof HTMLElement && (el.shadowRoot || chrome.dom?.openOrClosedShadowRoot?.(el))) || null;
+  // Extensions can also reach closed shadow roots: through chrome.dom in Chrome, which
+  // only accepts HTML elements, and through the element itself in Firefox.
+  const shadowOf = (el) => (el instanceof HTMLElement &&
+    (el.shadowRoot || chrome.dom?.openOrClosedShadowRoot?.(el) || el.openOrClosedShadowRoot?.())) || null;
   // The parent the browser draws an element in. Content slotted into a web component is
   // drawn inside the component's shadow DOM (a caption inside its dark caption box), so
   // filters and backgrounds stack along this chain rather than along the plain markup.

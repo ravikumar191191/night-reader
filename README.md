@@ -5,7 +5,7 @@ Photos and video keep their real colours, and sites that are already dark are le
 
 ![Before and after](store/slide-before-after.png)
 
-Works in **Chrome and Brave** (Mac, Windows, Linux) and in **Safari on iPhone, iPad and Mac**.
+Works in **Chrome, Brave and Firefox** (Mac, Windows, Linux) and in **Safari on iPhone, iPad and Mac**.
 Free and open source, with no accounts and no tracking.
 
 ## Install
@@ -27,6 +27,16 @@ with automatic updates.
 
 **Updating:** download the new zip, replace the folder's contents, then click the ↻ reload
 arrow on Night Reader's card in `chrome://extensions` (or `brave://extensions`).
+
+### Firefox on a computer
+
+**Firefox Add-ons:** coming soon. Once it's listed, that will be the way to install it, with
+automatic updates. (Firefox only installs add-ons that Mozilla has signed, so there's no
+download-and-install route before then.)
+
+**To try it now:** download **[night-reader-firefox.zip](https://github.com/ravikumar191191/night-reader/releases/latest/download/night-reader-firefox.zip)**,
+open `about:debugging`, click **This Firefox**, then **Load Temporary Add-on…** and choose the
+zip. It stays until you restart Firefox. Needs Firefox 140 or later.
 
 ### Safari on iPhone or iPad
 
@@ -53,7 +63,7 @@ Safari runs Night Reader through **Userscripts**, a free, open-source app.
 
 **Option+Shift+D** turns it off or on for the site you're on.
 
-### Brave or Chrome on iPhone
+### Brave, Chrome or Firefox on iPhone
 
 Not possible: Apple doesn't allow extensions in any iPhone browser except Safari. Two built-in
 options come close:
@@ -61,12 +71,12 @@ options come close:
   choose Smart Invert, then triple-click the side button to toggle it.
 - **Brave's Night Mode** (Brave menu → Settings) darkens websites in Brave.
 
-## Use (Chrome and Brave)
+## Use (Chrome, Brave and Firefox)
 
 | Action | What it does |
 | --- | --- |
 | Click the moon | Dark mode on or off everywhere (orange moon = on, grey = off) |
-| ⌥ Option + ⇧ Shift + D (Alt+Shift+D on Windows) | Same, from the keyboard. Change it at `chrome://extensions/shortcuts` |
+| ⌥ Option + ⇧ Shift + D (Alt+Shift+D on Windows and Linux) | Same, from the keyboard. Change it at `chrome://extensions/shortcuts`, or in Firefox at `about:addons` → ⚙ → Manage Extension Shortcuts |
 | Right-click the moon → **Turn off / on for this site** | Skip a site you'd rather see as designed |
 
 Hover over the moon to see what it's doing on the current tab, for example
@@ -106,8 +116,9 @@ Details: [PRIVACY.md](PRIVACY.md).
   approach, which is also what keeps it fast and reliable.
 - Some sites' own text is faint by design (light-grey bylines, muted labels), and it stays
   faint in dark mode too.
-- Browser pages (`chrome://` and `brave://` pages, the Web Store, the new-tab page) can't be
-  changed by any extension.
+- Browser pages (`chrome://`, `brave://` and `about:` pages, the Chrome Web Store, Firefox
+  Add-ons, the new-tab page) can't be changed by any extension.
+- Firefox for Android isn't supported yet.
 - The Safari version has no toolbar icon. A short note appears when you turn a site off or on.
 - Found a page that looks wrong? Please [open an issue](https://github.com/ravikumar191191/night-reader/issues)
   with its address.
@@ -118,10 +129,12 @@ Details: [PRIVACY.md](PRIVACY.md).
 node tools/build.mjs
 ```
 
-This regenerates `userscript/` and creates `dist/night-reader.zip` (for Load unpacked)
-and `dist/night-reader-webstore.zip` (for the Chrome Web Store). Edit `content.js`,
-`night.css` or `background.js`, never the generated userscript. The steps for submitting
-to the Chrome Web Store are in [store/LISTING.md](store/LISTING.md).
+This regenerates `userscript/` and creates `dist/night-reader.zip` (for Load unpacked),
+`dist/night-reader-webstore.zip` (for the Chrome Web Store) and
+`dist/night-reader-firefox.zip` (for Firefox Add-ons). Edit `content.js`, `night.css` or
+`background.js`, never the generated userscript. The steps for submitting are in
+[store/LISTING.md](store/LISTING.md) (Chrome Web Store) and
+[store/FIREFOX.md](store/FIREFOX.md) (Firefox Add-ons).
 
 ## License
 

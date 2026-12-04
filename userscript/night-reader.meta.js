@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Night Reader
 // @namespace    https://github.com/ravikumar191191/night-reader
-// @version      1.3.0
+// @version      1.4.0
 // @description  One-click dark mode for any webpage: warm charcoal background, soft off-white text, photos left looking normal.
 // @homepageURL  https://github.com/ravikumar191191/night-reader
 // @match        *://*/*

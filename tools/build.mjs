@@ -3,6 +3,7 @@
 //   userscript/night-reader.meta.js  version check the Userscripts app uses for updates
 //   dist/night-reader.zip            Chrome / Brave "Load unpacked" download (one folder inside)
 //   dist/night-reader-webstore.zip   Chrome Web Store upload (manifest at the zip's root)
+//   dist/night-reader-firefox.zip    Firefox Add-ons (AMO) upload (manifest at the zip's root)
 // Run: node tools/build.mjs
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -20,6 +21,24 @@ const content = read('content.js');
 const region = /\/\/ #region pixel-facts[^\n]*\n([\s\S]*?)\/\/ #endregion/.exec(read('background.js'));
 if (!region) throw new Error('background.js lost its pixel-facts region');
 const EXTENSION_FILES = ['manifest.json', 'background.js', 'content.js', 'night.css', 'icons', 'README.md', 'LICENSE'];
+
+// Firefox runs the same files with a few differences: its background script is an event
+// page rather than a service worker; the add-on needs an ID and must declare that it
+// collects no data (Firefox 140 and later understand that declaration); its button goes
+// on the toolbar rather than in the extensions menu; and night.css leaves out the rule
+// for modal dialogs, which Firefox already draws inside the page's filter.
+const GECKO_ID = 'night-reader@ravikumar191191.github.io';
+const firefoxManifest = {
+  ...manifest,
+  background: { scripts: ['background.js'] },
+  action: { ...manifest.action, default_area: 'navbar' },
+  browser_specific_settings: {
+    gecko: { id: GECKO_ID, strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
+  },
+};
+const TOP_LAYER = /\n  \/\* #region top-layer[\s\S]*?\/\* #endregion \*\/\n/;
+if (!TOP_LAYER.test(css)) throw new Error('night.css lost its top-layer region');
+const firefoxCss = css.replace(TOP_LAYER, '\n');
 
 const meta = `// ==UserScript==
 // @name         Night Reader
@@ -260,6 +279,9 @@ for (const f of EXTENSION_FILES) execFileSync('cp', ['-R', join(ROOT, f), join(d
 const zip = (cwd, out, files) => execFileSync('zip', ['-q', '-X', '-r', out, ...files, '-x', '*.DS_Store'], { cwd });
 zip(dist, 'night-reader.zip', ['night-reader']);
 zip(join(dist, 'night-reader'), '../night-reader-webstore.zip', EXTENSION_FILES);
+writeFileSync(join(dist, 'night-reader/manifest.json'), JSON.stringify(firefoxManifest, null, 2) + '\n');
+writeFileSync(join(dist, 'night-reader/night.css'), firefoxCss);
+zip(join(dist, 'night-reader'), '../night-reader-firefox.zip', EXTENSION_FILES);
 rmSync(join(dist, 'night-reader'), { recursive: true });
 
-console.log(`Built Night Reader ${manifest.version}: userscript/, dist/night-reader.zip, dist/night-reader-webstore.zip`);
+console.log(`Built Night Reader ${manifest.version}: userscript/, dist/night-reader.zip, dist/night-reader-webstore.zip, dist/night-reader-firefox.zip`);

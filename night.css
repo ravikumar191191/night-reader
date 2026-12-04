@@ -24,11 +24,14 @@
     pointer-events: none !important;
   }
 
-  /* Modal dialogs and popovers are drawn in the browser's top layer, outside the
+  /* #region top-layer: left out of the Firefox build (tools/build.mjs), because Firefox
+     draws these inside the page's filter already and they would be inverted twice.
+     Modal dialogs and popovers are drawn in the browser's top layer, outside the
      page's filter, so they need their own. */
   html[data-nightread] :is(:modal, :popover-open) {
     filter: var(--nightread-dark) !important;
   }
+  /* #endregion */
 
   /* Photos, video, embeds and flipped blocks get the exact inverse so they look
      as designed; only the very brightest whites end up slightly softened. */

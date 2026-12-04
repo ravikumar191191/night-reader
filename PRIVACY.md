@@ -8,8 +8,8 @@ servers of its own.
 - The sites you switched it off for.
 - Which sites it found are already dark, so they don't flash when they load.
 
-In Chrome and Brave this lives in the extension's local storage. In Safari it lives in the
-Userscripts app's storage. None of it is synced or sent anywhere by Night Reader.
+In Chrome, Brave and Firefox this lives in the extension's local storage. In Safari it lives
+in the Userscripts app's storage. None of it is synced or sent anywhere by Night Reader.
 
 **The one kind of network request it makes**
 
@@ -21,12 +21,16 @@ request sends no cookies and no information about you or the page. The result
 is used on the spot and never stored or sent anywhere else. It only happens for
 logo-sized images and pictures with text on them.
 
-**Permissions (Chrome and Brave)**
-- *Read and change all your data on all websites*: needed to darken every page you visit
-  and to look at the images described above. Night Reader reads page colours and layout
-  only to decide what to darken. It doesn't read, record or send page content.
+**Permissions (Chrome, Brave and Firefox)**
+- *Read and change all your data on all websites* (in Firefox: *Access your data for all
+  websites*): needed to darken every page you visit and to look at the images described
+  above. Night Reader reads page colours and layout only to decide what to darken. It
+  doesn't read, record or send page content.
 - *Storage*: the three settings above.
 - *Context menus*: the "Turn off / on for this site" item on the toolbar button.
+
+In Firefox, Night Reader also declares in its manifest that it collects no data, as Mozilla
+requires, and Firefox shows that declaration when you install it.
 
 The code is open source: https://github.com/ravikumar191191/night-reader
 
