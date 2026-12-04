@@ -435,7 +435,10 @@
 
       // chrome.dom also reaches closed shadow roots, but only accepts HTML elements.
       const shadowOf = (el) => (el instanceof HTMLElement && (el.shadowRoot || chrome.dom?.openOrClosedShadowRoot?.(el))) || null;
-      const composedParent = (el) => el.parentElement || el.parentNode?.host || null;
+      // The parent the browser draws an element in. Content slotted into a web component is
+      // drawn inside the component's shadow DOM (a caption inside its dark caption box), so
+      // filters and backgrounds stack along this chain rather than along the plain markup.
+      const composedParent = (el) => el.assignedSlot || el.parentElement || el.parentNode?.host || null;
 
       // --- Elements a selector can't find -----------------------------------------
       // <img> and <video> are restored by a selector in night.css, but some things can
@@ -783,7 +786,12 @@
           }
         }
         if (!found.length || (behind !== 'solid' && behind !== 'video' && !isOpaque(behind, media))) return null;
-        for (const child of found) keep(child);
+        // A caption drawn inside a dark box that is kept too already shows as designed.
+        const inside = (el, block) => {
+          for (let a = composedParent(el); a && a !== root; a = composedParent(a)) if (a === block) return true;
+          return false;
+        };
+        for (const child of found) if (!found.some((other) => other !== child && inside(child, other))) keep(child);
         return null;
       }
 
