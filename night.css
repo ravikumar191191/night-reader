@@ -10,6 +10,7 @@
   html[data-nightread] {
     --nightread-dark: invert(1) hue-rotate(180deg) contrast(0.78) sepia(0.08);
     --nightread-undo: invert(1) hue-rotate(180deg) contrast(1.282);
+    --nightread-redo: contrast(0.78) hue-rotate(180deg) invert(1); /* undo's exact reverse */
     filter: var(--nightread-dark) !important;
   }
 
@@ -57,6 +58,28 @@
      page, so they show up light instead of vanishing into the charcoal. */
   html[data-nightread] img[data-nightread-fix="ink"] {
     filter: none !important;
+  }
+
+  /* Filters stack along the order things are drawn in, and the rules above can't count
+     past two flipped blocks, or see one outside the web component a picture sits in; an
+     image's src can also be a placeholder for the photo it really shows. Where the rules
+     come out wrong, content.js says outright: FIX="undo" shows the media as designed,
+     FIX="plain" gives it no filter of its own. (The repeated attribute outranks the
+     rules above; full-screen video is drawn outside the page's filter, as said.) */
+  html[data-nightread] :is(img, video, iframe, embed, object)[data-nightread-fix="undo"][data-nightread-fix="undo"][data-nightread-fix="undo"][data-nightread-fix="undo"]:not(:fullscreen, :fullscreen *) {
+    filter: var(--nightread-undo) !important;
+  }
+  html[data-nightread] :is(img, video, iframe, embed, object)[data-nightread-fix="plain"][data-nightread-fix="plain"][data-nightread-fix="plain"][data-nightread-fix="plain"] {
+    filter: none !important;
+  }
+
+  /* A flipped block that blurs what's behind it (a frosted caption, a see-through header)
+     sees the page through its own filter as well, which would show it as a negative; so
+     what it sees is turned back first. content.js copies the block's own blur into the
+     variable and tags it. */
+  html[data-nightread] [data-nightread-fix="flip"][data-nightread-backdrop] {
+    backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
+    -webkit-backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
   }
 
   /* A dark see-through backdrop behind a popup would invert into a white haze;

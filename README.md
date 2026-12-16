@@ -96,6 +96,9 @@ Hover over the moon to see what it's doing on the current tab, for example
     their text hard to read.
   - Black logos and icons on a transparent background stay inverted, so they show up light.
   - It also handles photos set as CSS backgrounds, popup backdrops and web components.
+  - Photos and video stay the right way round wherever they sit: deep inside light and dark
+    boxes, inside web components, behind a lazy-loading placeholder, or under a frosted-glass
+    caption.
     It spots sites that are dark by design or follow your system's dark mode, including ones
     whose dark look comes from a full-page photo.
 - `background.js` runs the toolbar button, shortcut, right-click menu and icon. It also checks
@@ -116,6 +119,8 @@ Details: [PRIVACY.md](PRIVACY.md).
   approach, which is also what keeps it fast and reliable.
 - Some sites' own text is faint by design (light-grey bylines, muted labels), and it stays
   faint in dark mode too.
+- Pictures a page draws on a canvas, rather than showing as an image or video, invert with
+  the page. That suits maps and charts, but a photo drawn that way looks like a negative.
 - Browser pages (`chrome://`, `brave://` and `about:` pages, the Chrome Web Store, Firefox
   Add-ons, the new-tab page) can't be changed by any extension.
 - Firefox for Android isn't supported yet.
