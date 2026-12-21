@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "ask": [
+      "mcp__Gmail__*",
+      "mcp__Slack__*",
+      "mcp__Google_Calendar__*",
+      "mcp__Google_Drive__*",
+      "mcp__Claude_Docs__*"
+    ]
+  }
+}
